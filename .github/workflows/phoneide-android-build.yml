@@ -46,14 +46,26 @@ jobs:
       - name: Install Android SDK components
         run: |
           # BuildConfig.kt targets compileSdk 37, build-tools 35.0.0 and
-          # NDK 26.1.10909125. Since the minor-SDK scheme (36.1+), the
-          # platform package is named "platforms;android-<n>.0", so API 37
-          # is "platforms;android-37.0". AGP cannot auto-install anything
-          # before SDK licenses are accepted, so install here.
+          # NDK 26.1.10909125.
+          # Since the minor-SDK scheme (36.1+), the platform package is
+          # "platforms;android-37.0" and unpacks to platforms/android-37.0,
+          # while AGP resolves compileSdk 37 to platforms/android-37.
+          # Install the minor-named package, then bridge the path with a
+          # symlink so AGP finds android.jar.
           SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
           [ -x "$SDKM" ] || SDKM="$(command -v sdkmanager)"
           yes | "$SDKM" --licenses >/dev/null 2>&1 || true
-          "$SDKM" --install "platforms;android-37.0" "build-tools;35.0.0" "ndk;26.1.10909125"
+          if [ ! -f "$ANDROID_HOME/platforms/android-37.0/android.jar" ]; then
+            "$SDKM" --install "platforms;android-37.0"
+          fi
+          if [ ! -f "$ANDROID_HOME/platforms/android-37.0/android.jar" ]; then
+            echo "::error::SDK platform android-37.0 is not installed; android.jar is missing."
+            exit 1
+          fi
+          if [ ! -e "$ANDROID_HOME/platforms/android-37" ]; then
+            ln -s "$ANDROID_HOME/platforms/android-37.0" "$ANDROID_HOME/platforms/android-37"
+          fi
+          "$SDKM" --install "build-tools;35.0.0" "ndk;26.1.10909125"
       - name: Configure release signing
         env:
           KEYSTORE_BASE64: ${{ secrets.PHONEIDE_ANDROID_KEYSTORE_BASE64 || secrets.ANDROID_KEYSTORE_BASE64 }}
