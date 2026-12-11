@@ -120,8 +120,10 @@ class CodeEditorView(context: Context, file: File, selection: Range) :
       dividerWidth = SizeUtils.dp2px(2f).toFloat()
       colorScheme = SchemeAndroidIDE.newInstance(context)
       lineSeparator = LineSeparator.LF
-      // Those changes reflect the changes of nullij editor fork to enable code folding.
-      isCodeFoldingEnabled = true
+      // Those changes reflect the changes of the nullij editor fork to enable code folding.
+      // Temporarily disabled: the fork build (0.24.7-acs) was never published, so the project
+      // compiles against the official io.github.rosemoe:editor 0.24.7, which has no folding API.
+      // isCodeFoldingEnabled = true
     }
 
     _searchLayout = EditorSearchLayout(context, binding.editor).apply {
