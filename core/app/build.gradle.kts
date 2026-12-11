@@ -68,18 +68,23 @@ android {
   experimentalProperties["android.experimental.enableGlobalSynthetics"] = true
   
 
+  // Use the committed custom keystore only when both passwords are provided
+  // (via -DSIGNING_STORE_PASSWORD / -DSIGNING_KEY_PASSWORD). Otherwise fall
+  // back to the default debug keystore so CI builds can package the APK.
+  val customKeyStoreFile = file("${rootProject.projectDir}/signing/signing-key.jks")
+  val customStorePassword = System.getProperty("SIGNING_STORE_PASSWORD") ?: ""
+  val customKeyPassword = System.getProperty("SIGNING_KEY_PASSWORD") ?: ""
+  val useCustomSigning =
+      customKeyStoreFile.isFile && customStorePassword.isNotEmpty() && customKeyPassword.isNotEmpty()
+
   signingConfigs {
-      create("custom") {
-          val keyStorePath = "${rootProject.projectDir}/signing/signing-key.jks"
-          val keyStoreFile = file(keyStorePath)
-          
-          val signing_storePassword = System.getProperty("SIGNING_STORE_PASSWORD") ?: ""
-          val signing_keyPassword = System.getProperty("SIGNING_KEY_PASSWORD") ?: ""
-                    
-          storeFile = keyStoreFile
-          storePassword = signing_storePassword
-          keyAlias = "androidcs"
-          keyPassword = signing_keyPassword
+      if (useCustomSigning) {
+          create("custom") {
+              storeFile = customKeyStoreFile
+              storePassword = customStorePassword
+              keyAlias = "androidcs"
+              keyPassword = customKeyPassword
+          }
       }
   }
 
@@ -92,12 +97,16 @@ android {
 
   buildTypes {
     debug {
-      signingConfig = signingConfigs.getByName("custom")
+      signingConfig =
+          if (useCustomSigning) signingConfigs.getByName("custom")
+          else signingConfigs.getByName("debug")
     }
 
     release {
       isShrinkResources = false
-      signingConfig = signingConfigs.getByName("custom")
+      signingConfig =
+          if (useCustomSigning) signingConfigs.getByName("custom")
+          else signingConfigs.getByName("debug")
     }
   }
   
