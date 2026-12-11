@@ -46,13 +46,14 @@ jobs:
       - name: Install Android SDK components
         run: |
           # BuildConfig.kt targets compileSdk 37, build-tools 35.0.0 and
-          # NDK 26.1.10909125. The runner image may not ship all of them,
-          # and AGP cannot auto-install anything before SDK licenses are
-          # accepted, so install them here before Gradle runs.
+          # NDK 26.1.10909125. Since the minor-SDK scheme (36.1+), the
+          # platform package is named "platforms;android-<n>.0", so API 37
+          # is "platforms;android-37.0". AGP cannot auto-install anything
+          # before SDK licenses are accepted, so install here.
           SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
           [ -x "$SDKM" ] || SDKM="$(command -v sdkmanager)"
           yes | "$SDKM" --licenses >/dev/null 2>&1 || true
-          "$SDKM" --install "platforms;android-37" "build-tools;35.0.0" "ndk;26.1.10909125"
+          "$SDKM" --install "platforms;android-37.0" "build-tools;35.0.0" "ndk;26.1.10909125"
       - name: Configure release signing
         env:
           KEYSTORE_BASE64: ${{ secrets.PHONEIDE_ANDROID_KEYSTORE_BASE64 || secrets.ANDROID_KEYSTORE_BASE64 }}
