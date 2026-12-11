@@ -77,7 +77,6 @@ import io.github.rosemoe.sora.event.SelectionChangeEvent
 import io.github.rosemoe.sora.lang.EmptyLanguage
 import io.github.rosemoe.sora.lang.Language
 import io.github.rosemoe.sora.lang.diagnostic.DiagnosticsContainer
-import io.github.rosemoe.sora.lang.folding.ImportFoldingProvider
 import io.github.rosemoe.sora.widget.CodeEditor
 import io.github.rosemoe.sora.widget.EditorSearcher
 import io.github.rosemoe.sora.widget.IDEEditorSearcher
@@ -710,9 +709,11 @@ constructor(
     val backgroundColor = getSystemBackgroundColor()
     setBackgroundColor(backgroundColor)
 
-    // Those changes reflect the changes of nullij editor fork to enable code folding.
-    isCodeFoldingEnabled = true
-    registerFoldingProvider(ImportFoldingProvider())
+    // Those changes reflect the changes of the nullij editor fork to enable code folding.
+    // Temporarily disabled: the fork build (0.24.7-acs) was never published, so the project now
+    // compiles against the official io.github.rosemoe:editor 0.24.7, which has no folding API yet.
+    // isCodeFoldingEnabled = true
+    // registerFoldingProvider(ImportFoldingProvider())
 
     // Those changes reflect the changes of nullij editor fork for diagnostics.
     registerDiagnosticProvider { container ->
