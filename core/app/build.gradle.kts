@@ -43,12 +43,6 @@ buildscript {
   }
 }
 
-tasks.configureEach {
-    if (name.contains("desugar", ignoreCase = true)) {
-        enabled = false
-    }
-}
-
 configurations.all {
   resolutionStrategy {
     force("com.google.guava:guava:32.1.3-android")
